@@ -95,16 +95,17 @@ func TestNodeGetsTheSiteCertificateForViteWhenSecured(t *testing.T) {
 		t.Fatal(err)
 	}
 	nodeName := "node"
+	var npmDir string
 	if runtime.GOOS == "windows" {
-        nodeName = "node.exe"
-        npmDir = filepath.Join(nodeDir, "node_modules", "npm")
-    } else {
-        npmDir = filepath.Join(nodeDir, "lib", "node_modules", "npm")
-    }
-    
-    if err := os.WriteFile(filepath.Join(binDir, nodeName), nil, 0o755); err != nil {
-        t.Fatal(err)
-    }
+		nodeName = "node.exe"
+		npmDir = filepath.Join(nodeDir, "node_modules", "npm")
+	} else {
+		npmDir = filepath.Join(nodeDir, "lib", "node_modules", "npm")
+	}
+
+	if err := os.WriteFile(filepath.Join(binDir, nodeName), nil, 0o755); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.MkdirAll(filepath.Join(npmDir, "bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
