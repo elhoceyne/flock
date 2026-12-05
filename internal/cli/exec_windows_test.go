@@ -3,6 +3,7 @@
 package cli
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -10,6 +11,7 @@ import (
 	"testing"
 
 	"flock/internal/node"
+	"golang.org/x/sys/windows"
 )
 
 func fakeWindowsNode(t *testing.T, root string, updated bool) {
@@ -80,5 +82,18 @@ func TestResolveToolRunsWindowsNpxThroughUpdatedNodeWithSpaces(t *testing.T) {
 	}
 	if got := node.Npx(root, "22.1.0"); got != npxCLI {
 		t.Fatalf("npx script = %q, want %q", got, npxCLI)
+	}
+}
+
+func TestBlockedError(t *testing.T) {
+	blocked := &os.PathError{Op: "fork/exec", Path: `C:\flock\laravel-cli\0.3.0\laravel.exe`, Err: windows.ERROR_SYSTEM_INTEGRITY_POLICY_VIOLATION}
+	err := blockedError(blocked.Path, blocked)
+	if !strings.HasPrefix(err.Error(), "Windows blocked laravel.exe: Smart App Control") || !strings.Contains(err.Error(), blocked.Path) {
+		t.Fatalf("blocked: %v", err)
+	}
+
+	other := errors.New("file not found")
+	if got := blockedError(`C:\flock\php.exe`, other); got != other {
+		t.Fatalf("another error: %v", got)
 	}
 }
